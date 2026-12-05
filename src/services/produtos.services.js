@@ -21,21 +21,14 @@ export const obterAlertaEstoque = () => {
 export const buscarProdutoPorId = (id) => produtos.find(p => p.id === id);
 
 export const criarProduto = ({ nome, categoriaId, preco, quantidadeEstoque, estoqueMinimo, fornecedorId }) => {
-  const fornecedorExiste = fornecedores.some(f => f.id === parseInt(fornecedorId));
-  if (!fornecedorExiste) {
-    throw new Error('Fornecedor informado não existe.');
-  }
-
+  if (!fornecedores.some(f => f.id === parseInt(fornecedorId))) throw new Error('Fornecedor informado não existe.');
   const novoProduto = {
-    id: produtos.length + 1,
-    nome,
+    id: produtos.length + 1, nome,
     categoriaId: categoriaId ? parseInt(categoriaId) : null,
-    preco: parseFloat(preco),
-    quantidadeEstoque: parseInt(quantidadeEstoque),
+    preco: parseFloat(preco), quantidadeEstoque: parseInt(quantidadeEstoque),
     estoqueMinimo: estoqueMinimo ? parseInt(estoqueMinimo) : 5,
     fornecedorId: parseInt(fornecedorId)
   };
-
   produtos.push(novoProduto);
   return novoProduto;
 };
@@ -43,21 +36,18 @@ export const criarProduto = ({ nome, categoriaId, preco, quantidadeEstoque, esto
 export const atualizarProduto = (id, dados) => {
   const produto = buscarProdutoPorId(id);
   if (!produto) return null;
-
   const { nome, categoriaId, preco, estoqueMinimo, fornecedorId } = dados;
   if (nome) produto.nome = nome;
   if (categoriaId) produto.categoriaId = parseInt(categoriaId);
   if (preco !== undefined) produto.preco = parseFloat(preco);
   if (estoqueMinimo !== undefined) produto.estoqueMinimo = parseInt(estoqueMinimo);
   if (fornecedorId) produto.fornecedorId = parseInt(fornecedorId);
-
   return produto;
 };
 
 export const darEntradaEstoque = (id, quantidade) => {
   const produto = buscarProdutoPorId(id);
   if (!produto) return null;
-
   produto.quantidadeEstoque += parseInt(quantidade);
   return produto;
 };
@@ -65,7 +55,6 @@ export const darEntradaEstoque = (id, quantidade) => {
 export const excluirProduto = (id) => {
   const indice = produtos.findIndex(p => p.id === id);
   if (indice === -1) return false;
-
   produtos.splice(indice, 1);
   return true;
 };
