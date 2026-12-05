@@ -1,4 +1,5 @@
-import { fornecedoresModel, produtosModel } from '../models/index.js';
+import { fornecedoresModel } from '../models/fornecedores.model.js';
+import { produtosModel } from '../models/produtos.model.js';
 
 export const listarFornecedores = async (busca) => {
   const todos = await fornecedoresModel.buscarTodas();

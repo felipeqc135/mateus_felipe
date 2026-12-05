@@ -1,4 +1,5 @@
-import { produtosModel, vendasModel } from '../models/index.js';
+import { produtosModel } from '../models/produtos.model.js';
+import { vendasModel } from '../models/vendas.model.js';
 
 export const listarVendas = () => vendasModel.buscarTodas();
 export const buscarVendaPorId = (id) => vendasModel.buscarPorId(id);

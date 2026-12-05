@@ -1,7 +1,8 @@
 // Models: a única camada que fala com o MongoDB (find, insertOne, updateOne, deleteOne).
-// Os 5 arquivos antigos eram cópias quase idênticas; este factory cria um model por
-// coleção, todos com as mesmas operações: buscarTodas, buscarPorId, buscarUm, inserir,
-// atualizar e remover. ObjectId é o _id gerado pelo MongoDB (24 caracteres hex).
+// Um arquivo por entidade (categorias, fornecedores, produtos, vendas), como pede
+// a disciplina; cada um usa o factory abaixo, que dá as mesmas operações a todos:
+// buscarTodas, buscarPorId, buscarUm, inserir, atualizar e remover.
+// ObjectId é o _id gerado pelo MongoDB (24 caracteres hex).
 import { ObjectId } from 'mongodb';
 import { obterBanco } from '../config/database.js';
 
@@ -40,8 +41,3 @@ export function criarModel(nomeColecao) {
       : null,
   };
 }
-
-export const categoriasModel = criarModel('categorias');
-export const fornecedoresModel = criarModel('fornecedores');
-export const produtosModel = criarModel('produtos');
-export const vendasModel = criarModel('vendas');

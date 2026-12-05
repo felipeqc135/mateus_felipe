@@ -1,4 +1,5 @@
-import { fornecedoresModel, produtosModel } from '../models/index.js';
+import { fornecedoresModel } from '../models/fornecedores.model.js';
+import { produtosModel } from '../models/produtos.model.js';
 
 const validarNumeros = ({ preco, quantidadeEstoque, estoqueMinimo }) => {
   const valores = [preco, quantidadeEstoque, estoqueMinimo].filter(v => v !== undefined);

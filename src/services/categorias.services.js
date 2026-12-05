@@ -1,4 +1,5 @@
-import { categoriasModel, produtosModel } from '../models/index.js';
+import { categoriasModel } from '../models/categorias.model.js';
+import { produtosModel } from '../models/produtos.model.js';
 
 export const listarCategorias = () => categoriasModel.buscarTodas();
 
