@@ -16,12 +16,17 @@ let client;
 let db;
 
 export async function conectar() {
-  const uri = process.env.MONGODB_URI;
-  const nomeDoBanco = process.env.MONGODB_DB_NAME;
+  // Aceita os dois nomes usados no projeto: MONGO_URI (do .env atual)
+  // e MONGODB_URI (nome mais descritivo). O nome do banco tem padrão
+  // "meu_banco" para não quebrar quando MONGODB_DB_NAME não está no .env.
+  const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
+  const nomeDoBanco = process.env.MONGODB_DB_NAME || 'meu_banco';
 
-  if (!uri || !nomeDoBanco) {
-    throw new Error('Defina MONGODB_URI e MONGODB_DB_NAME no arquivo .env.');
+  if (!uri) {
+    throw new Error('Defina MONGODB_URI ou MONGO_URI no arquivo .env.');
   }
+
+  if (db) return db;
 
   client = new MongoClient(uri);
   await client.connect();
@@ -37,5 +42,7 @@ export function obterBanco() {
 export async function desconectar() {
   if (client) {
     await client.close();
+    client = undefined;
+    db = undefined;
   }
 }

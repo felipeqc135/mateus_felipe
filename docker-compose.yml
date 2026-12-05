@@ -1,7 +1,7 @@
 services:
   mongodb:
-    image: mongo:7
-    container_name: mongodb_tads
+    image: mongo:8
+    container_name: mongo-tarefas
     restart: always
     ports:
       - "27017:27017"
