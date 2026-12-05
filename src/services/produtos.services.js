@@ -1,60 +1,59 @@
-import { fornecedores } from './fornecedores.services.js';
+import { fornecedoresModel, produtosModel } from '../models/index.js';
 
-export let produtos = [
-  { id: 1, nome: 'Café 500g', categoriaId: 2, preco: 18.50, quantidadeEstoque: 20, estoqueMinimo: 5, fornecedorId: 1 },
-  { id: 2, nome: 'Refrigerante 2L', categoriaId: 1, preco: 8.00, quantidadeEstoque: 3, estoqueMinimo: 10, fornecedorId: 2 },
-  { id: 3, nome: 'Detergente 500ml', categoriaId: 3, preco: 3.20, quantidadeEstoque: 15, estoqueMinimo: 8, fornecedorId: 1 }
-];
+const validarNumeros = ({ preco, quantidadeEstoque, estoqueMinimo }) => {
+  const valores = [preco, quantidadeEstoque, estoqueMinimo].filter(v => v !== undefined);
+  if (valores.some(v => Number.isNaN(Number(v)) || Number(v) < 0)) {
+    throw new Error('Preço, quantidade em estoque e estoque mínimo não podem ser negativos.');
+  }
+};
 
-export const listarProdutos = ({ busca, categoriaId }) => {
-  let resultado = produtos;
+export const listarProdutos = async ({ busca, categoriaId }) => {
+  let resultado = await produtosModel.buscarTodas();
   if (busca) resultado = resultado.filter(p => p.nome.toLowerCase().includes(busca.toLowerCase()));
-  if (categoriaId) resultado = resultado.filter(p => p.categoriaId === parseInt(categoriaId));
+  if (categoriaId) resultado = resultado.filter(p => String(p.categoriaId) === String(categoriaId));
   return resultado;
 };
 
-export const obterAlertaEstoque = () => {
+export const obterAlertaEstoque = async () => {
+  const produtos = await produtosModel.buscarTodas();
   const emAlerta = produtos.filter(p => p.quantidadeEstoque <= p.estoqueMinimo);
   return { totalEmAlerta: emAlerta.length, produtos: emAlerta };
 };
 
-export const buscarProdutoPorId = (id) => produtos.find(p => p.id === id);
+export const buscarProdutoPorId = (id) => produtosModel.buscarPorId(id);
 
-export const criarProduto = ({ nome, categoriaId, preco, quantidadeEstoque, estoqueMinimo, fornecedorId }) => {
-  if (!fornecedores.some(f => f.id === parseInt(fornecedorId))) throw new Error('Fornecedor informado não existe.');
-  const novoProduto = {
-    id: produtos.length + 1, nome,
-    categoriaId: categoriaId ? parseInt(categoriaId) : null,
+export const criarProduto = async ({ nome, categoriaId, preco, quantidadeEstoque, estoqueMinimo, fornecedorId }) => {
+  validarNumeros({ preco, quantidadeEstoque, estoqueMinimo });
+  if (!await fornecedoresModel.buscarPorId(fornecedorId)) throw new Error('Fornecedor informado não existe.');
+  return produtosModel.inserir({
+    nome,
+    categoriaId: categoriaId ? String(categoriaId) : null,
     preco: parseFloat(preco), quantidadeEstoque: parseInt(quantidadeEstoque),
     estoqueMinimo: estoqueMinimo ? parseInt(estoqueMinimo) : 5,
-    fornecedorId: parseInt(fornecedorId)
-  };
-  produtos.push(novoProduto);
-  return novoProduto;
+    fornecedorId: String(fornecedorId)
+  });
 };
 
-export const atualizarProduto = (id, dados) => {
-  const produto = buscarProdutoPorId(id);
+export const atualizarProduto = async (id, dados) => {
+  const produto = await buscarProdutoPorId(id);
   if (!produto) return null;
+  validarNumeros(dados);
   const { nome, categoriaId, preco, estoqueMinimo, fornecedorId } = dados;
-  if (nome) produto.nome = nome;
-  if (categoriaId) produto.categoriaId = parseInt(categoriaId);
-  if (preco !== undefined) produto.preco = parseFloat(preco);
-  if (estoqueMinimo !== undefined) produto.estoqueMinimo = parseInt(estoqueMinimo);
-  if (fornecedorId) produto.fornecedorId = parseInt(fornecedorId);
-  return produto;
+  const campos = {};
+  if (nome) campos.nome = nome;
+  if (categoriaId) campos.categoriaId = String(categoriaId);
+  if (preco !== undefined) campos.preco = parseFloat(preco);
+  if (estoqueMinimo !== undefined) campos.estoqueMinimo = parseInt(estoqueMinimo);
+  if (fornecedorId) campos.fornecedorId = String(fornecedorId);
+  await produtosModel.atualizar(id, campos);
+  return buscarProdutoPorId(id);
 };
 
-export const darEntradaEstoque = (id, quantidade) => {
-  const produto = buscarProdutoPorId(id);
+export const darEntradaEstoque = async (id, quantidade) => {
+  const produto = await buscarProdutoPorId(id);
   if (!produto) return null;
-  produto.quantidadeEstoque += parseInt(quantidade);
-  return produto;
+  // $inc atômico: a soma acontece dentro do Mongo, sem outra requisição no meio.
+  return produtosModel.inc(id, { quantidadeEstoque: parseInt(quantidade) });
 };
 
-export const excluirProduto = (id) => {
-  const indice = produtos.findIndex(p => p.id === id);
-  if (indice === -1) return false;
-  produtos.splice(indice, 1);
-  return true;
-};
+export const excluirProduto = (id) => produtosModel.remover(id);

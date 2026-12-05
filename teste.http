@@ -1,34 +1,56 @@
+# Antes de rodar: suba o Mongo (npm run db:up) e o servidor (npm start).
+# Os ids agora são ObjectId do Mongo: rode os GETs, copie o _id e cole nas
+# variáveis abaixo, no lugar dos textos COLE_O_ID_... .
+@base = http://localhost:3000
+@token = Bearer token-secreto-123
+@fornecedorId = COLE_O_ID_DO_FORNECEDOR_AQUI
+@categoriaId = COLE_O_ID_DA_CATEGORIA_AQUI
+@produtoId = COLE_O_ID_DO_CAFE_AQUI
+@vendaId = COLE_O_ID_DA_VENDA_AQUI
+
 ### 1. Testar se a API está online
-GET http://localhost:3000/
+GET {{base}}/
 
-### 2. Consultar Lista de Produtos
-GET http://localhost:3000/produtos
+### 2. Consultar produtos, fornecedores e categorias (copie os _ids daqui)
+GET {{base}}/produtos
 
-### 3. Cadastrar Novo Produto
-POST http://localhost:3000/produtos
-Authorization: Bearer token-secreto-123
+### 3. Consultar fornecedores
+GET {{base}}/fornecedores
+
+### 4. Consultar categorias
+GET {{base}}/categorias
+
+### 5. Cadastrar novo produto
+POST {{base}}/produtos
+Authorization: {{token}}
 Content-Type: application/json
 
 {
   "nome": "Biscoito Recheado 140g",
-  "categoriaId": 2,
+  "categoriaId": "{{categoriaId}}",
   "preco": 3.50,
   "quantidadeEstoque": 30,
   "estoqueMinimo": 10,
-  "fornecedorId": 1
+  "fornecedorId": "{{fornecedorId}}"
 }
 
-### 4. Realizar uma Venda (Baixa no Estoque)
-POST http://localhost:3000/vendas
-Authorization: Bearer token-secreto-123
+### 6. Realizar uma venda (baixa no estoque)
+POST {{base}}/vendas
+Authorization: {{token}}
 Content-Type: application/json
 
 {
   "itens": [
-    { "produtoId": 1, "quantidade": 2 }
+    { "produtoId": "{{produtoId}}", "quantidade": 2 }
   ]
 }
 
-### 5. Cancelar Venda (RN01 e RN02)
-DELETE http://localhost:3000/vendas/1/cancelar
-Authorization: Bearer token-secreto-123
+### 7. Cancelar venda (só no mesmo dia - RN02)
+DELETE {{base}}/vendas/{{vendaId}}/cancelar
+Authorization: {{token}}
+
+### 8. Relatório de vendas
+GET {{base}}/relatorios/vendas
+
+### 9. Alerta de estoque baixo
+GET {{base}}/produtos/alerta-estoque

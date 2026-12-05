@@ -1,50 +1,59 @@
-import { produtos, buscarProdutoPorId } from './produtos.services.js';
+import { produtosModel, vendasModel } from '../models/index.js';
 
-export let vendas = [
-  { id: 1, data: new Date().toISOString(), valorTotal: 37.00, status: 'CONCLUIDA',
-    itens: [{ produtoId: 1, nome: 'Café 500g', quantidade: 2, precoUnitario: 18.50, subtotal: 37.00 }] }
-];
+export const listarVendas = () => vendasModel.buscarTodas();
+export const buscarVendaPorId = (id) => vendasModel.buscarPorId(id);
 
-export const listarVendas = () => vendas;
-export const buscarVendaPorId = (id) => vendas.find(v => v.id === id);
-
-export const criarVenda = (itens) => {
+export const criarVenda = async (itens) => {
   // Valida tudo antes de baixar o estoque, para não vender pela metade.
   for (const item of itens) {
-    const prod = buscarProdutoPorId(parseInt(item.produtoId));
+    if (!item.produtoId || !Number.isInteger(Number(item.quantidade)) || Number(item.quantidade) <= 0) {
+      throw new Error('A quantidade de cada item deve ser maior que zero.');
+    }
+    const prod = await produtosModel.buscarPorId(item.produtoId);
     if (!prod) throw new Error(`Produto de ID ${item.produtoId} não encontrado.`);
     if (prod.quantidadeEstoque < item.quantidade) throw new Error(`Estoque insuficiente para o produto: ${prod.nome}. Disponível: ${prod.quantidadeEstoque}`);
   }
+  // Baixa o estoque de forma atômica, item por item: o Mongo só desconta se
+  // ainda houver estoque naquele instante. Se algum item falhar (outra venda
+  // passou na frente), devolve o que já foi baixado e cancela a venda inteira.
   let valorTotal = 0;
-  const itensVenda = itens.map(item => {
-    const prod = buscarProdutoPorId(parseInt(item.produtoId));
-    prod.quantidadeEstoque -= parseInt(item.quantidade);
-    const subtotal = prod.preco * parseInt(item.quantidade);
-    valorTotal += subtotal;
-    return { produtoId: prod.id, nome: prod.nome, quantidade: parseInt(item.quantidade), precoUnitario: prod.preco, subtotal };
-  });
-  const novaVenda = { id: vendas.length + 1, data: new Date().toISOString(), valorTotal, status: 'CONCLUIDA', itens: itensVenda };
-  vendas.push(novaVenda);
-  return novaVenda;
+  const itensVenda = [];
+  const baixados = [];
+  try {
+    for (const item of itens) {
+      const quantidade = parseInt(item.quantidade);
+      const prod = await produtosModel.buscarPorId(item.produtoId);
+      const atualizado = await produtosModel.baixarEstoque(prod.id, quantidade);
+      if (!atualizado) throw new Error(`Estoque insuficiente para o produto: ${prod.nome}. Disponível: ${prod.quantidadeEstoque}`);
+      baixados.push({ id: prod.id, quantidade });
+      const subtotal = prod.preco * quantidade;
+      valorTotal += subtotal;
+      itensVenda.push({ produtoId: prod.id, nome: prod.nome, quantidade, precoUnitario: prod.preco, subtotal });
+    }
+  } catch (err) {
+    for (const b of baixados) await produtosModel.inc(b.id, { quantidadeEstoque: b.quantidade });
+    throw err;
+  }
+  return vendasModel.inserir({ data: new Date().toISOString(), valorTotal, status: 'CONCLUIDA', itens: itensVenda });
 };
 
-export const cancelarVenda = (vendaId) => {
-  const venda = buscarVendaPorId(vendaId);
+export const cancelarVenda = async (vendaId) => {
+  const venda = await buscarVendaPorId(vendaId);
   if (!venda) return { erro: 'Venda não encontrada.', status: 404 };
   if (venda.status === 'CANCELADA') return { erro: 'Esta venda já se encontra cancelada.', status: 400 };
   // RN02: o cancelamento só é permitido no mesmo dia da venda.
   if (new Date(venda.data).toDateString() !== new Date().toDateString()) {
     return { erro: 'RN02: O cancelamento só é permitido no mesmo dia em que a venda foi realizada.', status: 400 };
   }
-  venda.itens.forEach(item => {
-    const prod = buscarProdutoPorId(item.produtoId);
-    if (prod) prod.quantidadeEstoque += item.quantidade;
-  });
-  venda.status = 'CANCELADA';
-  return { venda };
+  for (const item of venda.itens) {
+    await produtosModel.inc(item.produtoId, { quantidadeEstoque: item.quantidade });
+  }
+  await vendasModel.atualizar(venda.id, { status: 'CANCELADA' });
+  return { venda: await buscarVendaPorId(vendaId) };
 };
 
-export const relatorioVendas = () => {
+export const relatorioVendas = async () => {
+  const vendas = await vendasModel.buscarTodas();
   const vendasConcluidas = vendas.filter(v => v.status === 'CONCLUIDA');
   return {
     totalVendasRealizadas: vendasConcluidas.length,
@@ -53,7 +62,8 @@ export const relatorioVendas = () => {
   };
 };
 
-export const relatorioEstoqueBaixo = () => {
+export const relatorioEstoqueBaixo = async () => {
+  const produtos = await produtosModel.buscarTodas();
   const itens = produtos
     .filter(p => p.quantidadeEstoque <= p.estoqueMinimo)
     .map(p => ({ id: p.id, nome: p.nome, quantidadeEstoque: p.quantidadeEstoque, estoqueMinimo: p.estoqueMinimo,
