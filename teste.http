@@ -1,15 +1,12 @@
 # Antes de rodar: suba o Mongo (npm run db:up) e o servidor (npm start).
-# Os ids agora são ObjectId do Mongo: rode os GETs, copie o _id e cole nas
-# variáveis abaixo, no lugar dos textos COLE_O_ID_... .
+# Os ids agora sao ObjectId do Mongo: rode os GETs, copie o _id e cole nas
+# variaveis abaixo, no lugar dos textos COLE_O_ID_... .
 @base = http://localhost:3000
 @token = Bearer token-secreto-123
 @fornecedorId = COLE_O_ID_DO_FORNECEDOR_AQUI
 @categoriaId = COLE_O_ID_DA_CATEGORIA_AQUI
 @produtoId = COLE_O_ID_DO_CAFE_AQUI
 @vendaId = COLE_O_ID_DA_VENDA_AQUI
-
-### 1. Testar se a API está online
-GET {{base}}/
 
 ### 2. Consultar produtos, fornecedores e categorias (copie os _ids daqui)
 GET {{base}}/produtos
@@ -45,11 +42,11 @@ Content-Type: application/json
   ]
 }
 
-### 7. Cancelar venda (só no mesmo dia - RN02)
+### 7. Cancelar venda (so no mesmo dia - RN02)
 DELETE {{base}}/vendas/{{vendaId}}/cancelar
 Authorization: {{token}}
 
-### 8. Relatório de vendas
+### 8. Relatorio de vendas
 GET {{base}}/relatorios/vendas
 
 ### 9. Alerta de estoque baixo
