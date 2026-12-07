@@ -29,7 +29,7 @@ app.use((req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada no servidor.' });
 });
 
-
+app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ erro: 'JSON inválido no corpo da requisição.' });
   }
