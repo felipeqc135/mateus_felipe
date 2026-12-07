@@ -52,7 +52,7 @@ export const cancelarVenda = async (vendaId) => {
 
 export const relatorioVendas = async () => {
   const vendas = await vendasModel.buscarTodas();
-  const vendasConcluidas = vendas.filter(v => v.status === 'CONCLUIDA');-
+  const vendasConcluidas = vendas.filter(v => v.status === 'CONCLUIDA');
   return {
     totalVendasRealizadas: vendasConcluidas.length,
     faturamentoTotal: vendasConcluidas.reduce((acc, v) => acc + v.valorTotal, 0),

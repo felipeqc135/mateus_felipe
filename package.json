@@ -1,5 +1,5 @@
-  
-  "dependencies": {
+ {
+ "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.2.1",
     "mongodb": "^7.9.0"
