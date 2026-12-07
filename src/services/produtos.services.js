@@ -53,7 +53,6 @@ export const atualizarProduto = async (id, dados) => {
 export const darEntradaEstoque = async (id, quantidade) => {
   const produto = await buscarProdutoPorId(id);
   if (!produto) return null;
-  // $inc atômico: a soma acontece dentro do Mongo, sem outra requisição no meio.
   return produtosModel.inc(id, { quantidadeEstoque: parseInt(quantidade) });
 };
 

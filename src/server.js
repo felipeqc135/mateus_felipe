@@ -5,9 +5,7 @@ import { seedBanco } from './config/seed.js';
 
 const PORT = process.env.PORT || 3000;
 
-// Conecta ao MongoDB antes de subir o servidor: sem banco, não há API.
-// Tenta 5 vezes, com 2 s entre elas, para o caso de o banco ainda estar subindo;
-// se não conectar, explica como subir o banco e encerra, em vez de travar.
+
 let conectado = false;
 for (let tentativa = 1; tentativa <= 5; tentativa++) {
   try {
@@ -24,7 +22,7 @@ if (!conectado) {
   process.exit(1);
 }
 
-// Depois de conectar, cria os dados de exemplo se o banco estiver vazio.
+
 await seedBanco();
 
 app.listen(PORT, () => {

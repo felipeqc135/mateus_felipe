@@ -29,9 +29,7 @@ app.use((req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada no servidor.' });
 });
 
-// Tratamento central de erros: qualquer erro não tratado nas rotas vira JSON
-// com status 500, nunca uma página HTML do Express nem o stack trace exposto.
-app.use((err, req, res, next) => {
+
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ erro: 'JSON inválido no corpo da requisição.' });
   }

@@ -1,13 +1,8 @@
-// Models: a única camada que fala com o MongoDB (find, insertOne, updateOne, deleteOne).
-// Um arquivo por entidade (categorias, fornecedores, produtos, vendas), como pede
-// a disciplina; cada um usa o factory abaixo, que dá as mesmas operações a todos:
-// buscarTodas, buscarPorId, buscarUm, inserir, atualizar e remover.
-// ObjectId é o _id gerado pelo MongoDB (24 caracteres hex).
+
 import { ObjectId } from 'mongodb';
 import { obterBanco } from '../config/database.js';
 
-// Devolve o documento com um campo `id` (string do _id) além do `_id` do Mongo,
-// para o JSON da API continuar fácil de usar no front.
+
 export const comId = (doc) => (doc ? { ...doc, id: doc._id.toString() } : doc);
 export const comIds = (docs) => docs.map(comId);
 
@@ -26,13 +21,11 @@ export function criarModel(nomeColecao) {
       && (await colecao().updateOne({ _id: new ObjectId(id) }, { $set: campos })).matchedCount > 0,
     remover: async (id) => valido(id)
       && (await colecao().deleteOne({ _id: new ObjectId(id) })).deletedCount > 0,
-    // Soma (ou subtrai, com valor negativo) um campo numérico de forma atômica:
-    // o Mongo lê e escreve numa só operação, sem outra requisição no meio.
+    
     inc: async (id, campos) => valido(id)
       ? comId(await colecao().findOneAndUpdate({ _id: new ObjectId(id) }, { $inc: campos }, { returnDocument: 'after' }))
       : null,
-    // Baixa o estoque só se houver quantidade suficiente, numa só operação atômica.
-    // Devolve o produto atualizado, ou null se o estoque não for suficiente.
+ 
     baixarEstoque: async (id, quantidade) => valido(id)
       ? comId(await colecao().findOneAndUpdate(
         { _id: new ObjectId(id), quantidadeEstoque: { $gte: quantidade } },

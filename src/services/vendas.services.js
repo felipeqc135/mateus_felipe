@@ -5,7 +5,6 @@ export const listarVendas = () => vendasModel.buscarTodas();
 export const buscarVendaPorId = (id) => vendasModel.buscarPorId(id);
 
 export const criarVenda = async (itens) => {
-  // Valida tudo antes de baixar o estoque, para não vender pela metade.
   for (const item of itens) {
     if (!item.produtoId || !Number.isInteger(Number(item.quantidade)) || Number(item.quantidade) <= 0) {
       throw new Error('A quantidade de cada item deve ser maior que zero.');
@@ -14,9 +13,7 @@ export const criarVenda = async (itens) => {
     if (!prod) throw new Error(`Produto de ID ${item.produtoId} não encontrado.`);
     if (prod.quantidadeEstoque < item.quantidade) throw new Error(`Estoque insuficiente para o produto: ${prod.nome}. Disponível: ${prod.quantidadeEstoque}`);
   }
-  // Baixa o estoque de forma atômica, item por item: o Mongo só desconta se
-  // ainda houver estoque naquele instante. Se algum item falhar (outra venda
-  // passou na frente), devolve o que já foi baixado e cancela a venda inteira.
+
   let valorTotal = 0;
   const itensVenda = [];
   const baixados = [];
@@ -55,7 +52,7 @@ export const cancelarVenda = async (vendaId) => {
 
 export const relatorioVendas = async () => {
   const vendas = await vendasModel.buscarTodas();
-  const vendasConcluidas = vendas.filter(v => v.status === 'CONCLUIDA');
+  const vendasConcluidas = vendas.filter(v => v.status === 'CONCLUIDA');-
   return {
     totalVendasRealizadas: vendasConcluidas.length,
     faturamentoTotal: vendasConcluidas.reduce((acc, v) => acc + v.valorTotal, 0),

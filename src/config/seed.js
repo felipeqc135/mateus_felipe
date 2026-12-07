@@ -1,6 +1,3 @@
-// Seed: na primeira subida, quando o banco está vazio, cria os dados de exemplo
-// que antes viviam nos arrays em memória (3 categorias, 2 fornecedores, 3 produtos
-// e 1 venda). Se a coleção já tem dados, não mexe em nada — nada é duplicado.
 import { categoriasModel } from '../models/categorias.model.js';
 import { fornecedoresModel } from '../models/fornecedores.model.js';
 import { produtosModel } from '../models/produtos.model.js';
